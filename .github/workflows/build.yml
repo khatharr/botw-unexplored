@@ -1,0 +1,27 @@
+name: Build BotW Unexplored
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install current Switch toolchain and dependencies
+        run: |
+          dkp-pacman -Syu --noconfirm
+          dkp-pacman -S --needed --noconfirm switch-dev switch-mesa switch-glad switch-freetype switch-glm
+          dkp-pacman -Q libnx devkitA64 switch-mesa switch-glad switch-freetype switch-glm
+      - name: Build clean NRO
+        run: |
+          make clean
+          make -j2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: botw-unexplored
+          path: botw-unexplored.nro
+          if-no-files-found: error
